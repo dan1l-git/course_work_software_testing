@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Моє Обране{% endblock %}
+
+{% block content %}
+    <h2>Мої Обрані Автомобілі</h2>
+    <ul class="car-list">
+        {% for car in cars %}
+            <li>
+                {% if car.images %}
+                    <img src="{{ url_for('static', filename=car.images[0].image_url) }}" alt="{{ car.make }} {{ car.model }}" style="width:100%; max-width: 400px; height: auto; border-radius: 5px;">
+                {% endif %}
+                
+                <h3>{{ car.make }} {{ car.model }} ({{ car.year }})</h3>
+                <p><strong>Ціна: ${{ "%.2f"|format(car.price) }}</strong></p>
+                <a href="{{ url_for('main.car_details', car_id=car.id) }}" class="btn">
+                    Детальніше
+                </a>
+                <form action="{{ url_for('main.toggle_favorite', car_id=car.id) }}" method="POST" style="display: inline-block; margin-left: 10px;">
+                    <button type="submit" class="btn btn-danger">
+                        Видалити
+                    </button>
+                </form>
+            </li>
+        {% else %}
+            <li>Ви ще не додали жодного авто до списку обраного.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

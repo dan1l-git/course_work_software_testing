@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Вхід{% endblock %}
+
+{% block content %}
+    <h2>Увійти до акаунту</h2>
+    <form method="POST" action="">
+        {{ form.hidden_tag() }} <div class="form-group">
+            {{ form.email.label(text='Email') }}
+            {{ form.email(class="form-control") }}
+            {% if form.email.errors %}
+                <small class="text-danger">{{ form.email.errors[0] }}</small>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            {{ form.password.label(text='Пароль') }}
+            {{ form.password(class="form-control") }}
+            {% if form.password.errors %}
+                <small class="text-danger">{{ form.password.errors[0] }}</small>
+            {% endif %}
+        </div>
+        <div class="form-check">
+            {{ form.remember(class="form-check-input") }}
+            {{ form.remember.label(text="Запам'ятати мене", class="form-check-label") }}
+        </div>
+        <div class="form-group">
+            {{ form.submit(value='Увійти', class="btn") }}
+        </div>
+    </form>
+{% endblock %}

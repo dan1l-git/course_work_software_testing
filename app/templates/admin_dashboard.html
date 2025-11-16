@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Панель Адміністратора{% endblock %}
+
+{% block content %}
+<h2 xmlns:background="http://www.w3.org/1999/xhtml">Панель Адміністратора</h2>
+    <p>Вітаємо, {{ current_user.first_name }}.</p>
+    
+    <h3>Керування Автомобілями</h3>
+    <a href="{{ url_for('main.add_car') }}" class="btn" style="margin-bottom: 20px;">Додати Нове Авто</a>
+
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #007bff; color: white;">
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">ID</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Авто</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Ціна</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">В наявності</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for car in cars %}
+            <tr {% if loop.index % 2 == 0 %}style="background: #f9f9f9;"{% endif %}>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ car.id }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ car.make }} {{ car.model }} ({{ car.year }})</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${{ "%.2f"|format(car.price) }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">
+                    {% if car.in_stock %}
+                        <span style="color: #28a745; font-weight: bold;">Так</span>
+                    {% else %}
+                        <span style="color: #dc3545;">Ні</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 10px; border: 1px solid #ddd;">
+                    <a href="{{ url_for('main.edit_car', car_id=car.id) }}" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.9em;">Редагувати</a>
+
+                    <form action="{{ url_for('main.delete_car', car_id=car.id) }}" method="POST" style="display:inline; margin-left: 5px;">
+                        <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.9em;" onclick="return confirm('Ви впевнені, що хочете видалити це авто? Ця дія незворотня.')">
+                            Видалити
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 30px;">Керування Користувачами</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #007bff; color: white;">
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">ID</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Email</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Ім'я</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Адмін?</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr {% if loop.index % 2 == 0 %}style="background: #f9f9f9;"{% endif %}>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ user.id }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ user.email }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ user.first_name }} {{ user.last_name }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">
+                    {% if user.is_admin %}
+                        <span style="background: #ffc107; color: #333; padding: 3px 6px; border-radius: 4px; font-weight: bold;">Так</span>
+                    {% else %}
+                        <span>Ні</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

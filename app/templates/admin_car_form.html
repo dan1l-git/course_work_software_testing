@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <h2>{{ title }}</h2>
+    
+    <form method="POST" action="">
+        {{ text_form.hidden_tag() }} <div class="form-group">
+            {{ text_form.make.label }}
+            {{ text_form.make(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ text_form.model.label }}
+            {{ text_form.model(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ text_form.year.label }}
+            {{ text_form.year(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ text_form.price.label }}
+            {{ text_form.price(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ text_form.mileage.label }}
+            {{ text_form.mileage(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ text_form.description.label }}
+            {{ text_form.description(class="form-control", rows="5") }}
+        </div>
+        <div class="form-check">
+            {{ text_form.in_stock(class="form-check-input") }}
+            {{ text_form.in_stock.label(class="form-check-label") }}
+        </div>
+        <br>
+        <div class="form-group">
+            {{ text_form.submit_text(class="btn") }}
+            <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-secondary">Скасувати</a>
+        </div>
+    </form>
+
+    {% if car %}
+    <hr style="margin: 30px 0;">
+    <h3>Керування Фотографіями</h3>
+
+    <h4>Наявні Фото</h4>
+    <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+        {% for image in car.images %}
+            <div style="border: 1px solid #ddd; border-radius: 5px; padding: 10px; text-align: center;">
+                <img src="{{ url_for('static', filename=image.image_url) }}" alt="Car Image" style="width: 200px; height: 150px; object-fit: cover; border-radius: 5px;">
+                <form action="{{ url_for('main.delete_image', image_id=image.id) }}" method="POST" style="margin-top: 10px;">
+                    <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.9em;" onclick="return confirm('Видалити це фото?')">
+                        Видалити
+                    </button>
+                </form>
+            </div>
+        {% else %}
+            <p>Для цього авто ще не додано фото.</p>
+        {% endfor %}
+    </div>
+
+    <h4 style="margin-top: 20px;">Завантажити Нові Фото</h4>
+    <form method="POST" action="" enctype="multipart/form-data">
+        {{ upload_form.hidden_tag() }} <div class="form-group">
+            {{ upload_form.images.label }}
+            {{ upload_form.images(class="form-control", multiple="multiple") }}
+            {% if upload_form.images.errors %}
+                <small class="text-danger">{{ upload_form.images.errors[0] }}</small>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            {{ upload_form.submit_upload(class="btn") }}
+        </div>
+    </form>
+    {% endif %}
+
+{% endblock %}

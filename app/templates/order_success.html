@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Замовлення Підтверджено!{% endblock %}
+
+{% block content %}
+    <div class="success-message">
+        <h2>Дякуємо, {{ order.customer.first_name }}!</h2>
+        <p>Ваше замовлення <strong>#{{ order.id }}</strong> успішно оформлено.</p>
+        <p>Ви замовили: <strong>{{ order.ordered_car.make }} {{ order.ordered_car.model }}</strong>.</p>
+        <p>Наш менеджер зв'яжеться з вами за номером {{ order.customer.phone }} найближчим часом.</p>
+    </div>
+{% endblock %}

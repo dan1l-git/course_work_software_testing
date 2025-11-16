@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Автосалон "Мрія"{% endblock %}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; background-color: #f9f9f9; color: #333; }
+        nav { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 20px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        nav a { text-decoration: none; color: #007bff; font-weight: bold; }
+        nav .nav-left a { font-size: 1.2em; }
+        nav .nav-right a { margin-left: 15px; }
+        .content { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .car-list { list-style: none; padding: 0; }
+        .car-list li { border: 1px solid #eee; padding: 20px; margin-bottom: 15px; border-radius: 8px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        .form-check { margin-bottom: 15px; }
+        .btn, button { background: #007bff; color: white; padding: 12px 20px; border: none; cursor: pointer; border-radius: 5px; text-decoration: none; display: inline-block; font-size: 1em; }
+        .btn-danger { background: #dc3545; }
+        .btn-secondary { background: #6c757d; }
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-danger { background: #f8d7da; color: #721c24; }
+        .alert-info { background: #d1ecf1; color: #0c5460; }
+        .alert-warning { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-left">
+                <a href="{{ url_for('main.index') }}">Автосалон "Мрія"</a>
+            </div>
+            <div class="nav-right">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('main.admin_dashboard') }}">Адмінка</a>
+                    {% endif %}
+                    <a href="{{ url_for('main.my_favorites') }}">Моє Обране</a>
+                    <a href="{{ url_for('main.logout') }}">Вийти</a>
+                {% else %}
+                    <a href="{{ url_for('main.login') }}">Увійти</a>
+                    <a href="{{ url_for('main.register') }}">Реєстрація</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</body>
+</html>

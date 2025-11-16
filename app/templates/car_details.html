@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ car.make }} {{ car.model }}{% endblock %}
+
+{% block content %}
+    {% if car.images %}
+        <img src="{{ url_for('static', filename=car.images[0].image_url) }}" alt="{{ car.make }} {{ car.model }}" style="width:100%; max-width: 600px; height: auto; border-radius: 5px;">
+    {% endif %}
+
+    <h2>{{ car.make }} {{ car.model }} ({{ car.year }})</h2>
+    <p><strong>Ціна:</strong> <span id="carPrice">${{ "%.2f"|format(car.price) }}</span></p>
+    <p><strong>Пробіг:</strong> {{ car.mileage }} км</p>
+    <p>{{ car.description }}</p>
+
+    {% if car.in_stock %}
+        <a href="{{ url_for('main.order_car', car_id=car.id) }}" class="btn" onclick="return confirm('Підтверджуєте замовлення цього авто?')">
+            Замовити
+        </a>
+    {% else %}
+        <p><strong>Цей автомобіль вже продано.</strong></p>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+    <form action="{{ url_for('main.toggle_favorite', car_id=car.id) }}" method="POST" style="display: inline-block; margin-left: 10px;">
+        <button type="submit" class="btn btn-secondary">
+            {% if is_in_favorites %}
+                ❤️ Видалити з Обраного
+            {% else %}
+                ♡ Додати в Обране
+            {% endif %}
+        </button>
+    </form>
+    {% endif %}
+
+    <div class="calculator" style="padding: 20px; background: #f4f4f4; border-radius: 8px; margin-top: 25px;">
+        <h4>Кредитний Калькулятор</h4>
+        <div class="form-group">
+            <label for="downPayment">Початковий внесок ($)</label>
+            <input type="number" id="downPayment" value="10000" class="form-control">
+        </div>
+        <div class="form-group">
+            <label for="loanTerm">Термін (місяців)</label>
+            <input type="range" id="loanTerm" min="12" max="60" value="36" style="width: 100%;">
+            <span id="termValue">36</span> місяців
+        </div>
+        <h4>Щомісячний платіж: <span id="monthlyPayment" style="color: #007bff; font-weight: bold;">$0.00</span></h4>
+    </div>
+
+    <hr style="margin: 30px 0;">
+    <h3>Відгуки</h3>
+    {% if car.reviews %}
+        <ul style="list-style: none; padding: 0;">
+            {% for review in car.reviews %}
+            <li style="border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px;">
+                <p><strong>Рейтинг: {{ review.rating }}/5</strong> (від {{ review.author.first_name }})</p>
+                <p>{{ review.comment }}</p>
+                <small>Дата: {{ review.created_at.strftime('%Y-%m-%d') }}</small>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Для цього авто ще немає відгуків.</p>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+        <h4>Залишити відгук</h4>
+        <form method="POST" action="">
+            {{ review_form.hidden_tag() }}
+            <div class="form-group">
+                {{ review_form.rating.label(text='Рейтинг (1-5)') }}
+                {{ review_form.rating(type="number", min="1", max="5", class="form-control") }}
+                {% if review_form.rating.errors %}
+                    <small class="text-danger">{{ review_form.rating.errors[0] }}</small>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                {{ review_form.comment.label(text='Ваш відгук') }}
+                {{ review_form.comment(class="form-control", rows="4") }}
+                {% if review_form.comment.errors %}
+                    <small class="text-danger">{{ review_form.comment.errors[0] }}</small>
+                {% endif %}
+            </div>
+            {{ review_form.submit(value='Надіслати відгук', class="btn") }}
+        </form>
+    {% else %}
+        <p><a href="{{ url_for('main.login') }}">Увійдіть</a>, щоб залишити відгук.</p>
+    {% endif %}
+
+    <script>
+        function calculate() {
+            // This JS part remains in English as it's code, not UI text
+            const carPrice = parseFloat(document.getElementById('carPrice').innerText.replace('$', ''));
+            const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+            const term = parseInt(document.getElementById('loanTerm').value);
+
+            document.getElementById('termValue').innerText = term;
+
+            const loanAmount = carPrice - downPayment;
+            if (loanAmount <= 0) {
+                document.getElementById('monthlyPayment').innerText = '$0.00';
+                return;
+            }
+
+            // Simple (flat) interest calculation for demo. Not accurate.
+            const interestRate = 0.05; // 5%
+            const totalInterest = loanAmount * interestRate * (term / 12);
+            const totalPayment = loanAmount + totalInterest;
+            const monthly = totalPayment / term;
+
+            document.getElementById('monthlyPayment').innerText = '$' + monthly.toFixed(2);
+        }
+
+        // Add event listeners
+        document.getElementById('downPayment').addEventListener('input', calculate);
+        document.getElementById('loanTerm').addEventListener('input', calculate);
+
+        // Initial calculation on page load
+        calculate();
+    </script>
+{% endblock %}
